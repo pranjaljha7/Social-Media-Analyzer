@@ -1,8 +1,4 @@
-/**
- * pdfService.js
- * Extracts text from PDF files using pdf.js (Mozilla).
- * Runs entirely in the browser — no server round-trip needed.
- */
+
 
 let pdfjsLib = null;
 
@@ -14,12 +10,6 @@ async function loadPdfJs() {
   return pdfjsLib;
 }
 
-/**
- * Extract all text from a PDF File object.
- * @param {File} file - The PDF file from file input or drag-drop
- * @param {function} onProgress - optional callback(pct: number)
- * @returns {Promise<string>} - Extracted text content
- */
 export async function extractTextFromPDF(file, onProgress = () => {}) {
   const lib = await loadPdfJs();
   const arrayBuffer = await file.arrayBuffer();

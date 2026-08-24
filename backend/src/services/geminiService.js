@@ -2,13 +2,6 @@ const { GoogleGenerativeAI } = require("@google/generative-ai");
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
-/**
- * Analyzes social media post text using Gemini AI.
- * Returns engagement score, strengths, weaknesses, suggestions, and an improved version.
- *
- * @param {string} text - The extracted social media post text
- * @returns {Promise<object>} - Analysis result object
- */
 async function analyzeContent(text) {
   if (!process.env.GEMINI_API_KEY) {
     throw new Error("GEMINI_API_KEY is not set in environment variables.");
@@ -39,7 +32,6 @@ Return ONLY a valid JSON object (no markdown, no code fences) with this exact st
   const response = await result.response;
   const rawText = response.text().trim();
 
-  // Strip any accidental markdown code fences
   const jsonText = rawText.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/i, "").trim();
 
   let parsed;

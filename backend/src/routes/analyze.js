@@ -2,11 +2,6 @@ const express = require("express");
 const router = express.Router();
 const { analyzeContent } = require("../services/geminiService");
 
-/**
- * POST /api/analyze
- * Body: { text: string }
- * Returns Gemini analysis of the social media post text
- */
 router.post("/analyze", async (req, res) => {
   const { text } = req.body;
 
@@ -35,7 +30,6 @@ router.post("/analyze", async (req, res) => {
   } catch (err) {
     console.error("[/api/analyze] Error:", err.message);
 
-    // Detect API key issues
     if (err.message.includes("API_KEY") || err.message.includes("403")) {
       return res.status(500).json({
         error: "Invalid or missing Gemini API key. Please check your .env file.",
@@ -49,10 +43,6 @@ router.post("/analyze", async (req, res) => {
   }
 });
 
-/**
- * GET /api/health
- * Simple health check endpoint
- */
 router.get("/health", (req, res) => {
   res.json({
     status: "ok",

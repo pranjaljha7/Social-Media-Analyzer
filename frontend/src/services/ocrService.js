@@ -1,15 +1,5 @@
-/**
- * ocrService.js
- * Extracts text from image files using Tesseract.js (client-side OCR).
- * No API key or server required.
- */
 
-/**
- * Run OCR on an image File and return extracted text.
- * @param {File} file - Image file (PNG, JPG, WEBP, BMP, etc.)
- * @param {function} onProgress - optional callback({ progress: number, status: string })
- * @returns {Promise<string>} - OCR extracted text
- */
+
 export async function extractTextFromImage(file, onProgress = () => {}) {
   const mod = await import("tesseract.js");
   const createWorker = mod.createWorker || mod.default.createWorker;

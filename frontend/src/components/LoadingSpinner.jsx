@@ -1,7 +1,4 @@
-/**
- * LoadingSpinner.jsx
- * Reusable spinner + optional label.
- */
+
 
 export default function LoadingSpinner({ size = "", label = "" }) {
   return (

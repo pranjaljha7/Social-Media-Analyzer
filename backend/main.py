@@ -17,35 +17,30 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from groq import Groq
 
-# ── Load environment variables ─────────────────────────────────────────────
 load_dotenv()
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 GROQ_MODEL   = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 client = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
 
-# ── App setup ──────────────────────────────────────────────────────────────
 app = FastAPI(
     title="Social Media Content Analyzer API",
     description="Analyzes social media post text using Groq AI.",
     version="1.0.0",
 )
 
-# ── CORS ───────────────────────────────────────────────────────────────────
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
         "http://localhost:5174",
         "http://localhost:3000",
-        # Add Vercel domain here after deploy
     ],
     allow_credentials=True,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
 
-# ── Request / Response models ──────────────────────────────────────────────
 class AnalyzeRequest(BaseModel):
     text: str
 
@@ -63,7 +58,6 @@ class AnalyzeResponse(BaseModel):
     success: bool
     analysis: AnalysisResult
 
-# ── Gemini prompt ──────────────────────────────────────────────────────────
 PROMPT_TEMPLATE = """You are a social media engagement expert. Analyze the following post text extracted from a document and evaluate its engagement potential.
 
 Post Text:
@@ -83,7 +77,6 @@ Return ONLY a valid JSON object (no markdown, no code fences) with this exact st
   "best_posting_time": "<e.g. Weekdays 9-11am or Evenings 7-9pm>"
 }}"""
 
-
 def analyze_with_groq(text: str) -> dict:
     """Call Groq API and return parsed JSON analysis."""
     if not client:
@@ -98,7 +91,6 @@ def analyze_with_groq(text: str) -> dict:
     )
     raw = response.choices[0].message.content.strip()
 
-    # Strip accidental markdown code fences
     raw = re.sub(r"^```json\s*", "", raw, flags=re.IGNORECASE)
     raw = re.sub(r"^```\s*",     "", raw, flags=re.IGNORECASE)
     raw = re.sub(r"\s*```$",     "", raw)
@@ -107,9 +99,6 @@ def analyze_with_groq(text: str) -> dict:
         return json.loads(raw)
     except json.JSONDecodeError as e:
         raise ValueError(f"Gemini returned invalid JSON: {raw[:200]}") from e
-
-
-# ── Routes ─────────────────────────────────────────────────────────────────
 
 @app.get("/api/health")
 def health_check():
@@ -121,7 +110,6 @@ def health_check():
         "groq_key_set": bool(GROQ_API_KEY),
         "model": GROQ_MODEL,
     }
-
 
 @app.post("/api/analyze", response_model=AnalyzeResponse)
 def analyze(request: AnalyzeRequest):
